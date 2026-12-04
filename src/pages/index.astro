@@ -378,6 +378,142 @@ const credits = [
     }
   }
 
+  /* ---- Décor de fin d'année : guirlande, étincelles, neige au sol ---- */
+  .guirlande,
+  .etincelles,
+  .sol {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .guirlande {
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+  }
+
+  .guirlande span {
+    --c: #fff1c2;
+    position: relative;
+    flex: 1;
+    height: 28px;
+    border-bottom: 2px solid rgb(58 56 48 / 0.85);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  }
+
+  .guirlande span:nth-child(4n + 1) {
+    --c: #ee7a16;
+  }
+
+  .guirlande span:nth-child(4n + 3) {
+    --c: #5b82f0;
+  }
+
+  .guirlande span::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% - 3px);
+    width: 12px;
+    height: 18px;
+    margin-left: -6px;
+    border-radius: 2px 2px 50% 50% / 2px 2px 60% 60%;
+    background: linear-gradient(to bottom, #4a4840 0 4px, var(--c) 4px);
+    box-shadow: 0 0 14px 3px var(--c);
+    animation: scintille 2.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.41s);
+  }
+
+  .etincelles {
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .etincelles i {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background:
+      linear-gradient(#fff, #fff) center / 2px 100% no-repeat,
+      linear-gradient(#fff, #fff) center / 100% 2px no-repeat,
+      radial-gradient(circle, rgb(255 255 255 / 0.95) 0 16%, rgb(255 255 255 / 0) 62%);
+    opacity: 0;
+    animation: etoile 3.4s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -0.85s);
+  }
+
+  .etincelles i:nth-child(3n) {
+    width: 24px;
+    height: 24px;
+  }
+
+  .etincelles i:nth-child(3n + 1) {
+    width: 18px;
+    height: 18px;
+  }
+
+  .sol {
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: clamp(16px, 3.2vw, 40px);
+    z-index: 1;
+    filter: drop-shadow(0 -2px 3px rgb(80 110 170 / 0.28));
+  }
+
+  :global(html.fetes) .guirlande {
+    display: flex;
+  }
+
+  :global(html.fetes) .etincelles,
+  :global(html.fetes) .sol {
+    display: block;
+  }
+
+  @keyframes scintille {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.45;
+      box-shadow: 0 0 5px 0 var(--c);
+    }
+  }
+
+  @keyframes etoile {
+    0%,
+    100% {
+      opacity: 0;
+      transform: scale(0.3) rotate(0deg);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1) rotate(45deg);
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    .guirlande span:nth-child(even) {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guirlande span::after,
+    .etincelles i {
+      animation: none;
+    }
+
+    .etincelles i {
+      opacity: 0.7;
+      transform: scale(0.7);
+    }
+  }
+
   /* ---- Les deux métiers ---- */
   .duo {
     display: grid;
