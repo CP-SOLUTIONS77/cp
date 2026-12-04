@@ -1,0 +1,187 @@
+---
+// Habillage de fin d'année : actif du 1er décembre au 6 janvier, inerte ensuite. Pour le retirer : supprimer ce fichier et son import dans Base.astro.
+---
+
+<canvas class="neige" aria-hidden="true"></canvas>
+
+<script>
+(function () {
+  var DEBUT = new Date('2026-12-01T00:00:00');
+  var FIN = new Date('2027-01-07T00:00:00');
+  var maintenant = new Date();
+  if (maintenant < DEBUT || maintenant >= FIN) return;
+
+  document.documentElement.classList.add('fetes');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var canvas = document.querySelector('.neige');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  var accueil = window.location.pathname === '/';
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  var W = 0;
+  var H = 0;
+  var flocons = [];
+  var sprites = {};
+
+  function creerSprite(type, taille) {
+    var px = Math.ceil(taille * dpr);
+    var c = document.createElement('canvas');
+    c.width = px;
+    c.height = px;
+    var g = c.getContext('2d');
+    var m = px / 2;
+
+    if (type === 0) {
+      var grad = g.createRadialGradient(m, m, 0, m, m, m);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.5, 'rgba(255,255,255,0.96)');
+      grad.addColorStop(0.78, 'rgba(90,135,215,0.65)');
+      grad.addColorStop(1, 'rgba(110,150,220,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, px, px);
+      return c;
+    }
+
+    g.translate(m, m);
+    g.lineCap = 'round';
+    var L = m * 0.84;
+    var traits = [
+      { couleur: 'rgba(80,125,210,0.95)', largeur: Math.max(2 * dpr, px / 9) },
+      { couleur: 'rgba(255,255,255,0.97)', largeur: Math.max(0.9 * dpr, px / 20) },
+    ];
+    traits.forEach(function (t) {
+      g.strokeStyle = t.couleur;
+      g.lineWidth = t.largeur;
+      for (var i = 0; i < 6; i++) {
+        g.save();
+        g.rotate((i * Math.PI) / 3);
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(0, -L);
+        g.moveTo(0, -L * 0.5);
+        g.lineTo(-L * 0.3, -L * 0.78);
+        g.moveTo(0, -L * 0.5);
+        g.lineTo(L * 0.3, -L * 0.78);
+        g.stroke();
+        g.restore();
+      }
+    });
+    return c;
+  }
+
+  var POINTS = [5, 8, 12];
+  var ETOILES = [16, 23, 32];
+  POINTS.forEach(function (t) {
+    sprites['0-' + t] = creerSprite(0, t);
+  });
+  ETOILES.forEach(function (t) {
+    sprites['1-' + t] = creerSprite(1, t);
+  });
+
+  function alea(a, b) {
+    return a + Math.random() * (b - a);
+  }
+
+  function creerFlocon(initial) {
+    var etoile = Math.random() < 0.18;
+    var tailles = etoile ? ETOILES : POINTS;
+    var rang = Math.floor(Math.random() * tailles.length);
+    var s = tailles[rang];
+    return {
+      sprite: sprites[(etoile ? '1-' : '0-') + s],
+      s: s,
+      etoile: etoile,
+      x: Math.random() * W,
+      y: initial ? Math.random() * H : -s,
+      vy: 0.3 + rang * 0.22 + Math.random() * 0.35,
+      derive: alea(0.12, 0.42),
+      phase: Math.random() * 6.28,
+      vphase: alea(0.008, 0.02),
+      rot: Math.random() * 6.28,
+      vrot: alea(-0.012, 0.012),
+      a: alea(0.8, 1),
+    };
+  }
+
+  function dimensionner() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    var base = Math.max(45, Math.min(140, Math.round((W * H) / 9000)));
+    var nombre = accueil ? base : Math.round(base * 0.55);
+    flocons = [];
+    for (var i = 0; i < nombre; i++) flocons.push(creerFlocon(true));
+  }
+
+  var dernier = 0;
+  function image(t) {
+    var dt = Math.min((t - dernier) / 16.667, 3) || 1;
+    dernier = t;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    for (var i = 0; i < flocons.length; i++) {
+      var f = flocons[i];
+      f.y += f.vy * dt;
+      f.phase += f.vphase * dt;
+      f.x += Math.sin(f.phase) * f.derive * dt;
+      f.rot += f.vrot * dt;
+
+      if (f.y - f.s > H) {
+        f.y = -f.s;
+        f.x = Math.random() * W;
+      }
+      if (f.x < -f.s) f.x = W + f.s;
+      else if (f.x > W + f.s) f.x = -f.s;
+
+      ctx.globalAlpha = f.a;
+      if (f.etoile) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.drawImage(f.sprite, -f.s / 2, -f.s / 2, f.s, f.s);
+        ctx.restore();
+      } else {
+        ctx.drawImage(f.sprite, f.x - f.s / 2, f.y - f.s / 2, f.s, f.s);
+      }
+    }
+    ctx.globalAlpha = 1;
+    window.requestAnimationFrame(image);
+  }
+
+  var minuteur = 0;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(minuteur);
+    minuteur = window.setTimeout(dimensionner, 150);
+  });
+
+  dimensionner();
+  window.requestAnimationFrame(image);
+})();
+</script>
+
+<style>
+  .neige {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: calc(var(--z-header) + 5);
+  }
+
+  :global(html.fetes) .neige {
+    display: block;
+  }
+
+  @media print {
+    .neige {
+      display: none !important;
+    }
+  }
+</style>
