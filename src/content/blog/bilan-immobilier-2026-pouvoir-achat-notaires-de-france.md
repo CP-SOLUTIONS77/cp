@@ -1,6 +1,6 @@
 ---
-titre: Pouvoir d'achat immobilier : 4 m² perdus en cinq ans selon les notaires
-description: Le bilan national 2026 des Notaires de France, présenté le 15 décembre, confirme un marché sous tension : surface finançable en recul, environ 935 000 ventes sur l'année, nouvelle baisse des prix attendue début 2027.
+titre: "Pouvoir d'achat immobilier : 4 m² perdus en cinq ans selon les notaires"
+description: "Le bilan national 2026 des Notaires de France, présenté le 15 décembre, confirme un marché sous tension : surface finançable en recul, environ 935 000 ventes sur l'année, nouvelle baisse des prix attendue début 2027."
 date: 2026-12-19
 metier: credits
 liens:
